@@ -71,3 +71,15 @@ th {
   top: 0;
   background: #f1f5f9;
 }
+
+tr[data-triage="1"] { background: #ffe2e2; }
+tr[data-triage="2"] { background: #ffead5; }
+tr[data-triage="3"] { background: #fff5cd; }
+tr[data-triage="4"] { background: #e5f4df; }
+tr[data-triage="5"] { background: #e2efff; }
+
+tr[data-doctor-status="en route"] { background: #e2efff; }
+tr[data-doctor-status="off shift"] { background: #edf0f4; }
+tr[data-doctor-status="on break"] { background: #fff5cd; }
+tr[data-doctor-status="on floor"] { background: #e5f4df; }
+tr[data-doctor-status="paged"] { background: #f0e7ff; }

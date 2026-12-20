@@ -1,6 +1,5 @@
-import type { EventMetadata } from './event-metadata'
+import type { PatientEventMetadata } from './patient-event-metadata'
 
-export interface PatientTriageSet extends EventMetadata<'patient.triage_set'> {
-  patient_id: string
+export interface PatientTriageSet extends PatientEventMetadata<'patient.triage_set'> {
   triage_level: number
 }
