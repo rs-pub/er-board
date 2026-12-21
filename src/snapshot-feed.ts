@@ -1,7 +1,6 @@
 import type { BoardEvent } from './events'
 import type { EventMetadata } from './events/event-metadata'
-
-type Snapshot = typeof import('../er_status_board_data_clean.json')
+import type { Snapshot } from './file-loader'
 
 export function* snapshotFeed(snapshot: Snapshot): Generator<BoardEvent> {
   const recordedAt = snapshot.snapshot_generated_at

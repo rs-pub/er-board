@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { collectProperties, numericPattern, valueType } from './snapshot-samples.mjs'
+import { collectProperties, numericPattern, valueType } from '../src/snapshot-samples.ts'
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/
 const dateTimePattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/i

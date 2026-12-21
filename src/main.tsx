@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import snapshot from '../er_status_board_data_clean.json'
-import type { BoardState } from './board-state'
+import type { RoomState } from './board-state'
 import { DoctorRow } from './components/doctor-row'
 import { PatientRow } from './components/patient-row'
+import { SnapshotFileInput } from './components/snapshot-file-input'
 import { buildBoardState } from './event-processor'
 import { snapshotFeed } from './snapshot-feed'
 import './styles.css'
@@ -31,12 +31,28 @@ function BoardTable({ title, columns, count, children }: BoardTableProps) {
   )
 }
 
+function RoomTable({ title, rooms }: { title: string; rooms: RoomState[] }) {
+  return (
+    <BoardTable title={title} columns={['Room', 'Type', 'Status', 'Occupant ID']} count={rooms.length}>
+      {rooms.map(room => (
+        <tr key={room.room_id}>
+          <td>{room.room_id}</td>
+          <td>{room.type}</td>
+          <td>{room.status}</td>
+          <td>{room.occupied_by ?? '—'}</td>
+        </tr>
+      ))}
+    </BoardTable>
+  )
+}
+
 function arrivalOrder(time: string | null): number {
   const timestamp = Date.parse(time ?? '')
   return Number.isFinite(timestamp) ? timestamp : Number.MAX_SAFE_INTEGER
 }
 
-function App({ board }: { board: BoardState }) {
+function App() {
+  const [board, setBoard] = useState(() => buildBoardState([]))
   const patients = Array.from(board.patients).sort(([, a], [, b]) => (
     arrivalOrder(a.arrival_time) - arrivalOrder(b.arrival_time)
   ))
@@ -46,12 +62,20 @@ function App({ board }: { board: BoardState }) {
     }
     return a.status.localeCompare(b.status)
   })
+  const availableRooms: RoomState[] = []
+  const otherRooms: RoomState[] = []
+  for (const room of board.rooms.values()) {
+    const list = room.status.trim().toLowerCase() === 'available' ? availableRooms : otherRooms
+    list.push(room)
+  }
+  otherRooms.sort((a, b) => a.status.localeCompare(b.status))
 
   return (
     <>
       <div className="banner">
-        <div className="facility">{board.facility}</div>
-        <div>{board.system_status}</div>
+        {board.facility && <div className="facility">{board.facility}</div>}
+        {board.system_status && <div>{board.system_status}</div>}
+        <SnapshotFileInput onLoad={loaded => setBoard(buildBoardState(snapshotFeed(loaded)))} />
       </div>
       <BoardTable
         title="Patients"
@@ -71,9 +95,12 @@ function App({ board }: { board: BoardState }) {
           <DoctorRow key={doctor.doctor_id} doctor={doctor} />
         ))}
       </BoardTable>
+      <div className="rooms">
+        <RoomTable title="Available rooms" rooms={availableRooms} />
+        <RoomTable title="Other rooms" rooms={otherRooms} />
+      </div>
     </>
   )
 }
 
-const board = buildBoardState(snapshotFeed(snapshot))
-createRoot(document.getElementById('root')!).render(<App board={board} />)
+createRoot(document.getElementById('root')!).render(<App />)

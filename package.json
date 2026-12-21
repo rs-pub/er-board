@@ -4,8 +4,8 @@
   "description": "",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build --base=./",
-    "preview": "vite preview"
+    "build": "tsc --noEmit && vite build --base=./ --outDir docs",
+    "preview": "vite preview --outDir docs"
   },
   "type": "module",
   "private": true,
